@@ -1,4 +1,10 @@
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Carrega o .env da raiz do projeto, se existir. Variáveis já definidas no sistema têm prioridade.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
 def _int(nome: str, padrao: int) -> int:
@@ -32,7 +38,6 @@ class Settings:
     REAIS_POR_BLOCO = 5
 
     # Gateway de pagamento mock e resiliência
-    GATEWAY_TIMEOUT_SEGUNDOS = _float("GATEWAY_TIMEOUT_SEGUNDOS", 10)
     GATEWAY_MAX_RETRIES = _int("GATEWAY_MAX_RETRIES", 2)
     GATEWAY_BACKOFF_BASE_SEGUNDOS = _float("GATEWAY_BACKOFF_BASE_SEGUNDOS", 0.3)
     GATEWAY_CB_LIMITE_FALHAS = _int("GATEWAY_CB_LIMITE_FALHAS", 5)
@@ -43,6 +48,9 @@ class Settings:
 
     # Job de reconciliação/expiração (0 desliga, usado nos testes)
     JOB_INTERVALO_SEGUNDOS = _int("JOB_INTERVALO_SEGUNDOS", 30)
+
+    # Aplica as migrations pendentes na inicialização
+    MIGRAR_AO_INICIAR = os.getenv("MIGRAR_AO_INICIAR", "1") == "1"
 
     # Carrega dados de exemplo na inicialização se o banco estiver vazio
     SEED_AO_INICIAR = os.getenv("SEED_AO_INICIAR", "1") == "1"

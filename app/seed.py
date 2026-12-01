@@ -109,3 +109,17 @@ def popular(db: Session) -> bool:
     # Nenhuma promoção é criada aqui: o GERENTE cadastra pelo endpoint /promocoes
     db.commit()
     return True
+
+
+if __name__ == "__main__":
+    # Uso: python -m app.seed  (depois de alembic upgrade head)
+    from app.database import SessionLocal
+
+    sessao = SessionLocal()
+    try:
+        if popular(sessao):
+            print(f"Dados iniciais carregados. Senha dos usuários de exemplo: {SENHA_PADRAO}")
+        else:
+            print("O banco já tem dados; nada foi alterado.")
+    finally:
+        sessao.close()

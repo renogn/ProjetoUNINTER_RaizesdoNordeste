@@ -1,0 +1,4 @@
+Migrations do banco de dados (Alembic).
+
+Aplicar as pendentes:      alembic upgrade head
+Criar uma nova a partir dos modelos:  alembic revision --autogenerate -m "descricao"

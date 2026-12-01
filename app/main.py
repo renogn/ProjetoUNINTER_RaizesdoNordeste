@@ -12,7 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import Base, SessionLocal, engine, get_db
+from app.database import SessionLocal, engine, get_db
 from app.errors import registrar_handlers
 from app.routers import (
     auditoria, auth, estoque, fidelidade, pagamentos, pedidos, produtos, promocoes, unidades, usuarios,
@@ -42,8 +42,10 @@ TAGS = [
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from app import seed
+    from app.migracoes import migrar
 
-    Base.metadata.create_all(engine)
+    if settings.MIGRAR_AO_INICIAR:
+        migrar(engine)
     db = SessionLocal()
     try:
         if settings.SEED_AO_INICIAR and seed.popular(db):

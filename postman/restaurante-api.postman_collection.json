@@ -1,0 +1,1057 @@
+{
+  "info": {
+    "_postman_id": "67fc508d-a320-58da-a78a-b0b9a3e3ef8f",
+    "name": "API Raízes do Nordeste - Testes",
+    "description": "13 cenários (T01-T13) do fluxo pedido -> pagamento MOCK -> status. Rode a coleção inteira, na ordem, com a API iniciada sobre um banco recém-criado pelo seed. Os tokens e IDs são guardados em variáveis da coleção pelos próprios testes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Setup",
+      "id": "a136ef57-9899-5dd3-a05e-806bfce5a817",
+      "description": "Logins da equipe usados pelos cenários. Rode antes de tudo.",
+      "item": [
+        {
+          "name": "Setup - Login GERENTE",
+          "id": "ccf057f7-0a9b-552b-b80d-2a0e0640791c",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Retorna accessToken do perfil GERENTE\", function () {",
+                  "    pm.expect(r.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(r.tokenType).to.eql(\"Bearer\");",
+                  "    pm.expect(r.usuario.perfil).to.eql(\"GERENTE\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenGerente\", r.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gerente@rede.com\",\n  \"senha\": \"Senha@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Setup - Login COZINHA",
+          "id": "feba3f3d-1cff-5101-adeb-b49ef60fd60f",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Retorna accessToken do perfil COZINHA\", function () {",
+                  "    pm.expect(r.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(r.tokenType).to.eql(\"Bearer\");",
+                  "    pm.expect(r.usuario.perfil).to.eql(\"COZINHA\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenCozinha\", r.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cozinha@rede.com\",\n  \"senha\": \"Senha@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "id": "47f84684-d8c0-59be-b700-d193b8377cda",
+      "description": "Autenticação (JWT) e autorização por perfil.",
+      "item": [
+        {
+          "name": "T01 - Login válido",
+          "id": "ce4a2665-acf5-5033-828f-bc1e737746b4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Retorna accessToken do perfil CLIENTE\", function () {",
+                  "    pm.expect(r.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(r.tokenType).to.eql(\"Bearer\");",
+                  "    pm.expect(r.usuario.perfil).to.eql(\"CLIENTE\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenCliente\", r.accessToken);",
+                  "",
+                  "pm.test(\"Retorna refreshToken e expiração\", function () {",
+                  "    pm.expect(r.refreshToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(r.expiresIn).to.eql(1800);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Cenário positivo. Cliente do seed faz login e recebe o token usado pelos próximos cenários.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maria@email.com\",\n  \"senha\": \"Senha@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T02 - Listar pedidos sem token",
+          "id": "5b4debf8-d03e-5c34-98a2-8b635ad33856",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código NAO_AUTENTICADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"NAO_AUTENTICADO\"));",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Cenário negativo. Rota protegida chamada sem o cabeçalho Authorization."
+          },
+          "response": []
+        },
+        {
+          "name": "T03 - CLIENTE tenta criar produto",
+          "id": "b2974c85-e436-5697-a37f-d33fc04823a8",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Código ACESSO_NEGADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"ACESSO_NEGADO\"));",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário negativo. Usuário autenticado, mas com perfil sem permissão (só GERENTE cria produtos).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Suco de Laranja\",\n  \"descricao\": \"Copo 300 ml\",\n  \"precoBase\": 8.5,\n  \"ativo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "id": "45569362-be03-578e-8aca-14714ef6cb86",
+      "description": "Cadastro de produtos do cardápio.",
+      "item": [
+        {
+          "name": "T04 - GERENTE cria produto",
+          "id": "12a48984-f889-54be-bcf9-a7166aa18724",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Produto criado com os dados enviados\", function () {",
+                  "    pm.expect(p.id).to.be.a(\"number\");",
+                  "    pm.expect(p.nome).to.eql(\"Suco de Laranja\");",
+                  "    pm.expect(p.precoBase).to.eql(8.5);",
+                  "    pm.expect(p.ativo).to.eql(true);",
+                  "});",
+                  "pm.test(\"Cabeçalho Location aponta para o produto\", () =>",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/produtos/\" + p.id));",
+                  "pm.collectionVariables.set(\"produtoCriadoId\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário positivo. Mesmo body do T03, agora com o perfil autorizado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Suco de Laranja\",\n  \"descricao\": \"Copo 300 ml\",\n  \"precoBase\": 8.5,\n  \"ativo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "id": "706cd450-a237-52db-93d0-ff2e049adee9",
+      "description": "Fluxo principal: criação do pedido com pagamento MOCK aprovado e atualização de status.",
+      "item": [
+        {
+          "name": "T05 - Criar pedido válido (pagamento aprovado)",
+          "id": "8ef4a47a-6532-5efc-9714-5371e7e544f4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Pedido gravado com canalPedido e itens\", function () {",
+                  "    pm.expect(p.canalPedido).to.eql(\"APP\");",
+                  "    pm.expect(p.itens).to.have.lengthOf(1);",
+                  "    pm.expect(p.itens[0].produtoId).to.eql(1);",
+                  "    pm.expect(p.itens[0].quantidade).to.eql(2);",
+                  "    pm.expect(p.total).to.eql(29.8);",
+                  "});",
+                  "pm.test(\"Pagamento MOCK aprovado e pedido EM_PREPARO\", function () {",
+                  "    pm.expect(p.pagamento.status).to.eql(\"APROVADO\");",
+                  "    pm.expect(p.pagamento.formaPagamento).to.eql(\"MOCK\");",
+                  "    pm.expect(p.status).to.eql(\"EM_PREPARO\");",
+                  "});",
+                  "pm.collectionVariables.set(\"pedidoId\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário positivo. 2 tapiocas (R$ 14,90) na unidade 1; o gateway mock aprova e o pedido vai para EM_PREPARO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canalPedido\": \"APP\",\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 2\n    }\n  ],\n  \"formaPagamento\": \"MOCK\",\n  \"simulacaoPagamento\": \"APROVAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T06 - Cozinha atualiza status para PRONTO",
+          "id": "2f326864-7010-5bd9-94d2-65da29b090dd",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Pedido do T05 agora está PRONTO\", function () {",
+                  "    pm.expect(p.id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "    pm.expect(p.status).to.eql(\"PRONTO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCozinha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário positivo. Transição EM_PREPARO -> PRONTO feita pelo perfil COZINHA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PRONTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pagamento",
+      "id": "62a7f7b5-5e89-58f5-aaa4-6cd68f49d294",
+      "description": "Pagamento MOCK recusado e nova tentativa aprovada.",
+      "item": [
+        {
+          "name": "T07 - Pagamento mock recusado",
+          "id": "cf8e3132-5c04-5d40-84a0-e6d09bbc35b2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 402\", () => pm.response.to.have.status(402));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Código PAGAMENTO_NEGADO e mensagem coerente\", function () {",
+                  "    pm.expect(e.codigo).to.eql(\"PAGAMENTO_NEGADO\");",
+                  "    pm.expect(e.mensagem).to.eql(\"O pagamento foi negado pelo gateway.\");",
+                  "});",
+                  "pm.test(\"Pedido criado e aguardando nova tentativa\", function () {",
+                  "    pm.expect(e.contexto.pedidoStatus).to.eql(\"AGUARDANDO_PAGAMENTO\");",
+                  "    pm.expect(e.contexto.tentativa).to.eql(1);",
+                  "    pm.expect(e.contexto.tentativasRestantes).to.eql(2);",
+                  "    pm.expect(e.contexto.motivo).to.eql(\"NEGADO_SIMULADO\");",
+                  "});",
+                  "pm.collectionVariables.set(\"pedidoRecusadoId\", e.contexto.pedidoId);",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário negativo. O gateway mock recusa a cobrança; o pedido fica AGUARDANDO_PAGAMENTO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canalPedido\": \"WEB\",\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 3,\n      \"quantidade\": 1\n    }\n  ],\n  \"formaPagamento\": \"MOCK\",\n  \"simulacaoPagamento\": \"NEGAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T08 - Nova tentativa de pagamento aprovada",
+          "id": "5fcf4cf6-ca49-5996-b0d1-791e81d209d2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Segunda tentativa aprovada\", function () {",
+                  "    pm.expect(p.pedidoId).to.eql(Number(pm.collectionVariables.get(\"pedidoRecusadoId\")));",
+                  "    pm.expect(p.status).to.eql(\"APROVADO\");",
+                  "    pm.expect(p.tentativa).to.eql(2);",
+                  "});",
+                  "pm.test(\"Status do pedido atualizado para EM_PREPARO\", () =>",
+                  "    pm.expect(p.pedido.status).to.eql(\"EM_PREPARO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagamentos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário positivo. Nova cobrança do pedido recusado no T07; com a aprovação, o pedido vai para EM_PREPARO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoRecusadoId}},\n  \"formaPagamento\": \"MOCK\",\n  \"simulacaoPagamento\": \"APROVAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Erros",
+      "id": "9e8d4297-7c4b-5f53-b350-421869f5e2a7",
+      "description": "Validação de dados e regras de negócio que impedem a criação do pedido.",
+      "item": [
+        {
+          "name": "T09 - Pedido sem campo obrigatório (canalPedido)",
+          "id": "3c48705e-5ce3-535d-b2c7-d2ed48a06e1f",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Código VALIDACAO_INVALIDA\", () => pm.expect(e.codigo).to.eql(\"VALIDACAO_INVALIDA\"));",
+                  "pm.test(\"Aponta somente canalPedido ausente\", () => pm.expect(e.detalhes).to.eql(",
+                  "    [{ campo: \"canalPedido\", mensagem: \"Campo obrigatório.\" }]));",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário negativo. Body sem canalPedido, campo obrigatório na criação do pedido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 1\n    }\n  ],\n  \"formaPagamento\": \"MOCK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T10 - Pedido com quantidade negativa",
+          "id": "c4fc31fd-7544-5b7f-89e6-91d2be51c27e",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Código VALIDACAO_INVALIDA\", () => pm.expect(e.codigo).to.eql(\"VALIDACAO_INVALIDA\"));",
+                  "pm.test(\"Aponta somente a quantidade inválida\", () => pm.expect(e.detalhes).to.eql(",
+                  "    [{ campo: \"itens[0].quantidade\", mensagem: \"Deve ser maior ou igual a 1.\" }]));",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário negativo. Body completo, mas com quantidade -1 (formato inválido; o mínimo é 1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canalPedido\": \"APP\",\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": -1\n    }\n  ],\n  \"formaPagamento\": \"MOCK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T11 - Pedido com produto inexistente",
+          "id": "cd7310c7-c269-542f-9707-39f90df34945",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Código RECURSO_NAO_ENCONTRADO\", () => pm.expect(e.codigo).to.eql(\"RECURSO_NAO_ENCONTRADO\"));",
+                  "pm.test(\"Indica o produto inexistente\", function () {",
+                  "    pm.expect(e.mensagem).to.eql(\"Produto 99999 não encontrado.\");",
+                  "    pm.expect(e.detalhes[0].campo).to.eql(\"itens[0].produtoId\");",
+                  "});",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário negativo. O produto 99999 não existe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canalPedido\": \"APP\",\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 99999,\n      \"quantidade\": 1\n    }\n  ],\n  \"formaPagamento\": \"MOCK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T12 - Pedido com estoque insuficiente",
+          "id": "4525e559-433f-5b40-a05c-56fb08e45ca9",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Código ESTOQUE_INSUFICIENTE\", () => pm.expect(e.codigo).to.eql(\"ESTOQUE_INSUFICIENTE\"));",
+                  "pm.test(\"Indica o item sem estoque\", () => pm.expect(e.detalhes).to.deep.include({",
+                  "    campo: \"itens[0].produtoId\",",
+                  "    mensagem: \"Produto 4 indisponível na unidade 2 para a quantidade solicitada.\" }));",
+                  "",
+                  "// Todo erro deve seguir o padrão único da API",
+                  "pm.test(\"Erro no formato padrão\", function () {",
+                  "    const e = pm.response.json();",
+                  "    [\"timestamp\", \"status\", \"codigo\", \"mensagem\", \"caminho\", \"detalhes\", \"contexto\", \"traceId\"]",
+                  "        .forEach(k => pm.expect(e, \"campo \" + k).to.have.property(k));",
+                  "    pm.expect(e.status).to.eql(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Chave única por requisição (gerada pelo Postman)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário negativo. A unidade 2 está sem pó de café no seed; o pedido não é criado e nada é reservado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canalPedido\": \"APP\",\n  \"unidadeId\": 2,\n  \"itens\": [\n    {\n      \"produtoId\": 4,\n      \"quantidade\": 1\n    }\n  ],\n  \"formaPagamento\": \"MOCK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auditoria",
+      "id": "c8bb278a-36bb-55f6-b5e7-24b19c231d07",
+      "description": "Registro de ações sensíveis.",
+      "item": [
+        {
+          "name": "T13 - Auditoria registra ações do pedido",
+          "id": "79bce291-1a04-588d-b25a-1faebbf34f28",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const acoes = r.data.map(a => a.acao);",
+                  "pm.test(\"Criação, pagamento e mudança de status do pedido do T05 foram registrados\", function () {",
+                  "    pm.expect(acoes).to.include.members([\"PEDIDO_CRIADO\", \"PEDIDO_PAGO\", \"PEDIDO_STATUS_ALTERADO\"]);",
+                  "});",
+                  "pm.test(\"Registro identifica o autor e o antes/depois\", function () {",
+                  "    const status = r.data.find(a => a.acao === \"PEDIDO_STATUS_ALTERADO\");",
+                  "    pm.expect(status.usuarioId).to.be.a(\"number\");",
+                  "    pm.expect(JSON.parse(status.dadosAntes).status).to.eql(\"EM_PREPARO\");",
+                  "    pm.expect(JSON.parse(status.dadosDepois).status).to.eql(\"PRONTO\");",
+                  "    pm.expect(status.traceId).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria?entidade=pedido&entidadeId={{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auditoria"
+              ],
+              "query": [
+                {
+                  "key": "entidade",
+                  "value": "pedido"
+                },
+                {
+                  "key": "entidadeId",
+                  "value": "{{pedidoId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cenário positivo. O GERENTE consulta o log do pedido criado no T05 e alterado no T06."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "tokenGerente",
+      "value": ""
+    },
+    {
+      "key": "tokenCozinha",
+      "value": ""
+    },
+    {
+      "key": "tokenCliente",
+      "value": ""
+    },
+    {
+      "key": "produtoCriadoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoRecusadoId",
+      "value": ""
+    }
+  ]
+}
